@@ -64,7 +64,138 @@ function Message({ msg }) {
   )
 }
 
+function LoginScreen({ onLogin }) {
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState(false)
+  const [shaking, setShaking] = useState(false)
+
+  const handleSubmit = () => {
+    if (password === 'ShoMook26') {
+      onLogin()
+    } else {
+      setError(true)
+      setShaking(true)
+      setPassword('')
+      setTimeout(() => setShaking(false), 500)
+    }
+  }
+
+  const handleKey = (e) => {
+    if (e.key === 'Enter') handleSubmit()
+  }
+
+  return (
+    <div style={{
+      height: '100dvh',
+      background: '#0f0e0c',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontFamily: "'Trebuchet MS', sans-serif",
+    }}>
+      <style>{`
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          20% { transform: translateX(-8px); }
+          40% { transform: translateX(8px); }
+          60% { transform: translateX(-8px); }
+          80% { transform: translateX(8px); }
+        }
+        @keyndef fadeIn {
+          from { opacity: 0; transform: translateY(16px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(16px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        input:focus { outline: none; }
+      `}</style>
+      <div style={{
+        animation: 'fadeIn 0.4s ease forwards',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 24,
+        width: '100%',
+        maxWidth: 340,
+        padding: '0 24px',
+      }}>
+        {/* Logo */}
+        <div style={{
+          width: 64, height: 64, borderRadius: 16,
+          background: 'linear-gradient(135deg, #C9A84C, #6B4F12)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 28, boxShadow: '0 8px 32px rgba(201,168,76,0.3)',
+        }}>🚗</div>
+
+        {/* Title */}
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontSize: 18, fontWeight: 700, color: '#C9A84C', letterSpacing: '0.5px' }}>
+            PGET Executive Assistant
+          </div>
+          <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', letterSpacing: '1px', textTransform: 'uppercase', marginTop: 4 }}>
+            Private Access Only
+          </div>
+        </div>
+
+        {/* Password Input */}
+        <div style={{
+          width: '100%',
+          animation: shaking ? 'shake 0.5s ease' : 'none',
+        }}>
+          <input
+            type="password"
+            value={password}
+            onChange={e => { setPassword(e.target.value); setError(false) }}
+            onKeyDown={handleKey}
+            placeholder="Enter password"
+            autoFocus
+            style={{
+              width: '100%',
+              background: 'rgba(255,255,255,0.05)',
+              border: error ? '1px solid #ef4444' : '1px solid rgba(201,168,76,0.3)',
+              borderRadius: 12,
+              padding: '14px 16px',
+              color: '#e8e0d0',
+              fontSize: 15,
+              fontFamily: "'Trebuchet MS', sans-serif",
+              textAlign: 'center',
+              letterSpacing: '2px',
+              boxSizing: 'border-box',
+            }}
+          />
+          {error && (
+            <div style={{ color: '#ef4444', fontSize: 12, textAlign: 'center', marginTop: 8 }}>
+              Incorrect password. Try again.
+            </div>
+          )}
+        </div>
+
+        {/* Submit Button */}
+        <button onClick={handleSubmit} style={{
+          width: '100%',
+          background: 'linear-gradient(135deg, #C9A84C, #A07828)',
+          border: 'none',
+          borderRadius: 12,
+          padding: '14px',
+          color: '#1a1a1a',
+          fontSize: 14,
+          fontWeight: 700,
+          cursor: 'pointer',
+          letterSpacing: '1px',
+          textTransform: 'uppercase',
+          boxShadow: '0 4px 16px rgba(201,168,76,0.3)',
+        }}>
+          Enter
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export default function PGETAssistant() {
+  const [unlocked, setUnlocked] = useState(false)
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
@@ -120,6 +251,8 @@ export default function PGETAssistant() {
       content: "Good to see you, Pauly. I'm fully briefed on PGET — your routes, KPIs, tech stack, and how you operate. What do you need handled today?"
     }])
   }
+
+  if (!unlocked) return <LoginScreen onLogin={() => setUnlocked(true)} />
 
   return (
     <div style={{
