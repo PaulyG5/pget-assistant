@@ -1,11 +1,8 @@
 export const runtime = 'edge';
 
-export default async function handler(req) {
-  if (req.method !== 'POST') {
-    return new Response('Method not allowed', { status: 405 });
-  }
-
+export async function POST(request) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
+  
   if (!apiKey) {
     return new Response(JSON.stringify({ error: 'No API key found' }), {
       status: 500,
@@ -14,8 +11,7 @@ export default async function handler(req) {
   }
 
   try {
-    const body = await req.json();
-    const { messages } = body;
+    const { messages } = await request.json();
 
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
